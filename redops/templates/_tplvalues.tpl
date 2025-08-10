@@ -11,16 +11,17 @@ Usage:
 {{ end -}}
 
 {{/*
-Renders a value that contains a template as a value of the "value" key.
-Always outputs a dict for consumption by fromYaml.
+Renders a value that contains a template as a value of the key (the key is
+named "value" by default). Always outputs a dict for consumption by fromYaml.
 Includes the trailing newline.
 Usage:
-{{ include "redops.tplvalues.render-dict" ( dict
+{{ include "redops.tplvalues.render-dict" ( dict "key" "mykey"
     "value" .Values.path.to.the.Value "context" $ ) -}}
 */ -}}
 {{ define "redops.tplvalues.render-dict" -}}
 {{ $context := .context -}}
 {{ $value := .value -}}
+{{ $key := .key | default "value" -}}
 {{ if kindIs "string" .value -}}
   {{ $value = tpl .value $context -}}
 {{ else if kindIs "slice" .value -}}
@@ -40,5 +41,5 @@ Usage:
 {{ else -}}
   {{ $value = .value -}}
 {{ end -}}
-{{ toYaml (dict "value" $value) }}
+{{ toYaml (dict $key $value) }}
 {{ end -}}
